@@ -8,7 +8,8 @@
 - **Phase 1 in progress.** Data contract + candle engine done.
 - **P1-S2 done** — pure `CandleEngine` ported (per-symbol; aggregate M3/M5/M15; H1/H4/D1 ready; seamless seam); 22 tests green.
 - **P1-S4 done** — `BinanceDataSource` behind `DataSource` (REST klines history + `@trade` WS stream); injectable networking; 6 tests (28 total) green; live-verified on VPS (1000 M1 candles + live BTC ticks).
-- **Next:** P1-S5 — REST /candles + history (Binance pipeline S5→S6→S7 first; P1-S3 FXCM last).
+- **P1-S5 done** — `GET /candles` REST endpoint (closed history via DataSource + CandleEngine); OpenAPI schema exposed; 6 endpoint tests (34 total) green; live-verified on VPS.
+- **Next:** P1-S6 — WebSocket streaming (live ticks + forming candle) over Binance.
 
 ## P0 — Foundation
 - [x] P0-S1 — GitHub repo created (empty, public)
@@ -29,7 +30,7 @@
 - [x] P1-S2 — Port pure candle engine (per-symbol; source split H1→ready; seamless seam; nuance tests)
 - [ ] P1-S3 — FXCM adapter = isolated ForexConnect feeder (Py3.7, from server.py) + 3.12 client behind DataSource (runs after P1-S7)
 - [x] P1-S4 — Binance adapter (crypto, public REST + WebSocket) — runs first
-- [ ] P1-S5 — REST /candles + history (+ OpenAPI export)
+- [x] P1-S5 — REST /candles + history (+ OpenAPI export)
 - [ ] P1-S6 — WebSocket live stream
 - [ ] P1-S7 — Frontend ChartEngine wrapper + timeframe switching (+ tsconfig strict:true)
 - [ ] P1-S4a — Add .dockerignore (deferred hygiene; non-blocking)
