@@ -17,7 +17,7 @@ produces always carry the canonical upper-case symbol.
 """
 
 import json
-from collections.abc import AsyncIterator, Awaitable, Callable
+from collections.abc import AsyncGenerator, AsyncIterator, Awaitable, Callable
 from typing import Any
 
 import httpx
@@ -126,7 +126,7 @@ class BinanceDataSource(DataSource):
         raw = await self._fetch_klines(symbol.upper(), interval, self._history_limit)
         return _parse_klines(raw)
 
-    async def stream_ticks(self, symbol: str) -> AsyncIterator[Tick]:
+    async def stream_ticks(self, symbol: str) -> AsyncGenerator[Tick, None]:
         """Yield live ticks for a symbol from Binance's ``@trade`` stream."""
         sym = symbol.upper()
         async for message in self._open_trade_stream(sym):

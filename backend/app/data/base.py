@@ -12,7 +12,7 @@ provider-specific code — those live in concrete adapters added in later steps.
 """
 
 from abc import ABC, abstractmethod
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator
 
 from app.data.models import Candle, Tick
 
@@ -49,7 +49,7 @@ class DataSource(ABC):
         ...
 
     @abstractmethod
-    def stream_ticks(self, symbol: str) -> AsyncIterator[Tick]:
+    def stream_ticks(self, symbol: str) -> AsyncGenerator[Tick, None]:
         """Yield live ticks for one symbol as they arrive.
 
         This is an asynchronous stream: the caller consumes it with
@@ -61,6 +61,10 @@ class DataSource(ABC):
             symbol: Instrument identifier to subscribe to.
 
         Returns:
-            An async iterator of ``Tick`` objects.
+            An async generator of ``Tick`` objects. Typed as ``AsyncGenerator``
+            (not the broader ``AsyncIterator``) so callers can call
+            ``.aclose()`` on the stream to shut it down cleanly — needed by
+            consumers such as the WebSocket endpoint (P1-S6), which must stop
+            the stream explicitly when a client disconnects.
         """
         ...
