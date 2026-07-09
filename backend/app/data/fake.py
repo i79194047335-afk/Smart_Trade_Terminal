@@ -8,7 +8,7 @@ consumers deterministically — same input, same output, every run — with no
 brokers and no internet involved.
 """
 
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator
 
 from app.data.base import DataSource
 from app.data.models import Candle, Tick
@@ -43,7 +43,7 @@ class FakeDataSource(DataSource):
         """
         return list(self._history.get((symbol, timeframe), []))
 
-    async def stream_ticks(self, symbol: str) -> AsyncIterator[Tick]:
+    async def stream_ticks(self, symbol: str) -> AsyncGenerator[Tick, None]:
         """Yield the canned ticks for ``symbol``, one by one, in order.
 
         Implemented as an async generator (note the ``yield``) — exactly how a
