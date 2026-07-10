@@ -1,0 +1,40 @@
+/**
+ * ChartPanel — top-level component that composes the chart area and the
+ * timeframe switcher into a full-page trading view.
+ *
+ * It owns the current timeframe as React state (so the switcher buttons
+ * re-render correctly) and forwards changes to the chart engine via the
+ * useChartEngine hook (which updates the chart without re-creating it).
+ */
+
+import { useState } from 'react'
+import { useChartEngine } from '../chart/useChartEngine'
+import { SWITCHER_TIMEFRAMES, type TimeframeLabel } from '../api/timeframes'
+import TimeframeSwitcher from './TimeframeSwitcher'
+
+export default function ChartPanel() {
+  // Track the active timeframe so the switcher highlights the right button.
+  const [timeframe, setTimeframe] = useState<TimeframeLabel>('M1')
+
+  // Mount the chart engine.  setChartTimeframe talks to klinecharts directly;
+  // it does NOT cause a React re-render.
+  const { containerRef, setTimeframe: setChartTimeframe } = useChartEngine('BTCUSDT', 'M1')
+
+  /** Called when the user clicks a timeframe button. */
+  const handleTfChange = (tf: TimeframeLabel): void => {
+    setTimeframe(tf)        // update the button highlight (React state)
+    setChartTimeframe(tf)   // tell the chart to switch periods (ref, no re-render)
+  }
+
+  return (
+    <div style={{ width: '100%', height: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <TimeframeSwitcher
+        timeframes={SWITCHER_TIMEFRAMES}
+        current={timeframe}
+        onChange={handleTfChange}
+      />
+      {/* The chart mounts into this div; it fills the remaining space. */}
+      <div ref={containerRef} style={{ flex: 1 }} />
+    </div>
+  )
+}
