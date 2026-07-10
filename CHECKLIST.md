@@ -38,8 +38,9 @@
 - [ ] P1-S4a — Add .dockerignore (deferred hygiene; non-blocking)
 - [ ] P1-S4b — Binance adapter hardening: reconnect + rate-limit (deferred; non-blocking)
 
-## P2 — Indicators & chart features ⚠️
-- [ ] P2 — clarify indicator set + custom-indicator approach before start (steps detailed when reached)
+## P2 — Indicators & chart features
+- [ ] P2-S1 — Standard indicators UI (MA, EMA, MACD, BOLL, KDJ, VOL, OBV) — frontend only
+- [ ] P2-S2 — Range bars (engine + frontend) — NEEDS-SPEC
 
 ## P3 — Drawing tools & custom indicators ⚠️
 - [ ] P3 — decide community forks vs official API (steps detailed when reached)
