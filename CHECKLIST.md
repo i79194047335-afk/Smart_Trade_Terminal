@@ -9,7 +9,9 @@
 - **P1-S2 done** — pure `CandleEngine` ported (per-symbol; aggregate M3/M5/M15; H1/H4/D1 ready; seamless seam); 22 tests green.
 - **P1-S4 done** — `BinanceDataSource` behind `DataSource` (REST klines history + `@trade` WS stream); injectable networking; 6 tests (28 total) green; live-verified on VPS (1000 M1 candles + live BTC ticks).
 - **P1-S5 done** — `GET /candles` REST endpoint (closed history via DataSource + CandleEngine); OpenAPI schema exposed; 6 endpoint tests (34 total) green; live-verified on VPS.
-- **Next:** P1-S6 — WebSocket streaming (live ticks + forming candle) over Binance.
+- **P1-S6 done** — `/ws/candles` WebSocket endpoint (live forming candle via Binance ticks); verified on VPS.
+- **P1-S7 done** — Frontend ChartEngine over klinecharts v10 (REST history + WS live); TimeframeSwitcher (M1..D1); `strict:true` in tsconfig; Vite proxy; dark layout.
+- **Next:** P1-S3 — FXCM adapter (deferred) or P2 — Indicators & chart features.
 
 ## P0 — Foundation
 - [x] P0-S1 — GitHub repo created (empty, public)
@@ -31,8 +33,8 @@
 - [ ] P1-S3 — FXCM adapter = isolated ForexConnect feeder (Py3.7, from server.py) + 3.12 client behind DataSource (runs after P1-S7)
 - [x] P1-S4 — Binance adapter (crypto, public REST + WebSocket) — runs first
 - [x] P1-S5 — REST /candles + history (+ OpenAPI export)
-- [ ] P1-S6 — WebSocket live stream
-- [ ] P1-S7 — Frontend ChartEngine wrapper + timeframe switching (+ tsconfig strict:true)
+- [x] P1-S6 — WebSocket live stream
+- [x] P1-S7 — Frontend ChartEngine wrapper + timeframe switching (+ tsconfig strict:true)
 - [ ] P1-S4a — Add .dockerignore (deferred hygiene; non-blocking)
 - [ ] P1-S4b — Binance adapter hardening: reconnect + rate-limit (deferred; non-blocking)
 
