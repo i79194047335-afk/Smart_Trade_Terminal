@@ -73,7 +73,8 @@ A web-based trading terminal aiming at TradingView-class functionality on an ope
 
 ### P2 — Indicators & chart features
 **Goal:** built-in indicators and core chart UX on top of the wrapper.
-⚠️ **NEEDS-SPEC:** which indicators ship first; custom-indicator registration approach — clarify before P2. *(Steps detailed when P2 is reached.)*
+- `[ ] P2-S1` — Standard indicators UI: add an indicator picker panel and wire klinecharts built-in indicators. Ship: MA, EMA, MACD, BOLL (Bollinger Bands), KDJ (Stochastic), VOL (Volume), OBV. All six are already registered in klinecharts v10 — no custom calculation needed, only `chart.createIndicator(name)` calls and UI controls (add/remove/configure). Frontend-only step.
+- `[ ] P2-S2` — Range bars: a non-time-based bar type where bars form by price range, not by clock. Requires changes in the candle engine (backend) and chart rendering (frontend). ⚠️ NEEDS-SPEC: define the engine model and rendering approach before coding.
 
 ### P3 — Drawing tools & custom indicators
 ⚠️ **NEEDS-SPEC:** evaluate community KLineChart forks (undo/redo, indicator editor) vs building on the official API — decide at the start of P3. *(Steps detailed when reached.)*
@@ -110,3 +111,4 @@ Record every roadmap change here (date — what changed — why). Keeps the proj
 - (update) — P1-S4 done: `BinanceDataSource` behind `DataSource` (REST `/api/v3/klines` history + `@trade` WebSocket live ticks; price = trade price; ms→s timestamps; sub-minute → empty, live-only). Networking is injectable for network-free tests (6 tests, 28 total). Added httpx + websockets runtime deps. Live-verified on the VPS (1000 M1 candles + live BTC ticks).
 - (update) — Phase 1 reordered: build the end-to-end pipeline on Binance first (P1-S5 → P1-S6 → P1-S7), then P1-S3 (FXCM feeder) last, so the full source→engine→REST→WS→chart chain is proven before adding the second process. Folded scope: OpenAPI export → P1-S5 (arch rule #5); `strict: true` (tsconfig.app.json) → P1-S7. Added deferred non-blocking items P1-S4a (`.dockerignore`) and P1-S4b (Binance reconnect/rate-limit), flagged in external review.
 - (update) — P1-S5 done: `GET /candles` REST endpoint returns closed candle history (H1/H4/D1 loaded ready; M1/M3/M5/M15 via M1 + aggregation; sub-minute empty). Data source behind a swappable FastAPI dependency (fake in tests, Binance in prod). `CandleOut` Pydantic schema exposed via OpenAPI for future frontend type generation (rule #5). Forming candle intentionally deferred to P1-S6 (WebSocket). 6 tests (34 total) green; live-verified on VPS.
+- (update) — P2 spec resolved: P2-S1 = standard indicators UI (MA, EMA, MACD, BOLL/Bollinger, KDJ/Stochastic, VOL, OBV — all built-in to klinecharts v10, frontend-only); P2-S2 = range bars (non-time-based bar type, engine + frontend, NEEDS-SPEC for engine model). NEEDS-SPEC lifted from P2-S1.
