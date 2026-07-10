@@ -20,7 +20,7 @@ import {
   type DataLoaderSubscribeBarParams,
 } from 'klinecharts'
 import type { CandleOut } from '../api/types'
-import { timeframeToPeriod, type TimeframeLabel } from '../api/timeframes'
+import { timeframeToPeriod, periodToTimeframe, type TimeframeLabel } from '../api/timeframes'
 
 // ── helpers ──────────────────────────────────────────────────────────
 
@@ -106,7 +106,8 @@ export function createChartEngine(
       }
 
       try {
-        const url = restUrl(options.symbol, options.timeframe)
+        const timeframe = periodToTimeframe(params.period)
+        const url = restUrl(params.symbol.ticker, timeframe)
         const response = await fetch(url)
         if (!response.ok) {
           console.error('Failed to fetch candles:', response.status, response.statusText)
@@ -131,7 +132,8 @@ export function createChartEngine(
      * whether to append a new bar or update the last one.
      */
     subscribeBar: (params: DataLoaderSubscribeBarParams): void => {
-      const url = wsUrl(options.symbol, options.timeframe)
+      const timeframe = periodToTimeframe(params.period)
+      const url = wsUrl(params.symbol.ticker, timeframe)
       const socket = new WebSocket(url)
       activeSocket = socket
 
