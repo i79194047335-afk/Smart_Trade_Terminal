@@ -39,7 +39,7 @@ export default function ChartPanel() {
         <IndicatorPicker chart={chart} />
       </div>
       {/* The chart mounts into this div; it fills the remaining space. */}
-      <div ref={containerRef} style={{ flex: 1 }} />
+      <div ref={containerRef} style={{ flex: 1, minHeight: 0 }} />
     </div>
   )
 }
