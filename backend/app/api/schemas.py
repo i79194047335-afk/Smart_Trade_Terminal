@@ -29,3 +29,4 @@ class CandleOut(BaseModel):
     high: float
     low: float
     close: float
+    volume: float

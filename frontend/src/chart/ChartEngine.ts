@@ -35,6 +35,7 @@ function toKLineData(c: CandleOut): KLineData {
     high: c.high,
     low: c.low,
     close: c.close,
+    volume: c.volume,
   }
 }
 

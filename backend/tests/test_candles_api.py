@@ -55,7 +55,7 @@ def test_m1_returns_closed_history(
     assert response.status_code == 200
     data = response.json()
     assert len(data) == 3  # last (in-progress) bar dropped
-    assert data[0] == {"time": 0, "open": 0.0, "high": 1.0, "low": -1.0, "close": 0.5}
+    assert data[0] == {"time": 0, "open": 0.0, "high": 1.0, "low": -1.0, "close": 0.5, "volume": 0.0}
 
 
 def test_m5_is_aggregated_from_m1(
@@ -70,7 +70,7 @@ def test_m5_is_aggregated_from_m1(
     assert response.status_code == 200
     data = response.json()
     # Only the [0,300) bucket survives (last aggregated bar dropped).
-    assert data == [{"time": 0, "open": 0.0, "high": 5.0, "low": -1.0, "close": 4.5}]
+    assert data == [{"time": 0, "open": 0.0, "high": 5.0, "low": -1.0, "close": 4.5, "volume": 0.0}]
 
 
 def test_h1_uses_ready_history(
@@ -122,4 +122,4 @@ def test_response_matches_candle_schema(
 
     assert response.status_code == 200
     for item in response.json():
-        assert set(item.keys()) == {"time", "open", "high", "low", "close"}
+        assert set(item.keys()) == {"time", "open", "high", "low", "close", "volume"}

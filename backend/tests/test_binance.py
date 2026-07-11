@@ -58,6 +58,7 @@ def test_parse_klines_maps_fields() -> None:
             high=0.80000000,
             low=0.01575800,
             close=0.01577100,
+            volume=148976.11427815,
         )
     ]
 
@@ -65,7 +66,7 @@ def test_parse_klines_maps_fields() -> None:
 def test_parse_trade_maps_price_and_time() -> None:
     """A trade message maps to a Tick with the trade price and ms->s time."""
     tick = _parse_trade("BTCUSDT", SAMPLE_TRADE)
-    assert tick == Tick(symbol="BTCUSDT", ts=1_499_040_000, price=25000.50)
+    assert tick == Tick(symbol="BTCUSDT", ts=1_499_040_000, price=25000.50, volume=0.1)
 
 
 def test_load_history_uses_correct_interval() -> None:
@@ -106,8 +107,8 @@ def test_stream_ticks_parses_each_message() -> None:
     async def fake_stream(symbol: str) -> AsyncIterator[dict[str, Any]]:
         # The adapter should pass the upper-cased symbol to the opener.
         assert symbol == "BTCUSDT"
-        for price, ts_ms in (("100.0", 1_000), ("101.0", 2_000)):
-            yield {"p": price, "T": ts_ms}
+        for price, qty, ts_ms in (("100.0", "0.1", 1_000), ("101.0", "0.2", 2_000)):
+            yield {"p": price, "q": qty, "T": ts_ms}
 
     source = BinanceDataSource(open_trade_stream=fake_stream)
 
@@ -116,6 +117,6 @@ def test_stream_ticks_parses_each_message() -> None:
 
     ticks = asyncio.run(collect())
     assert ticks == [
-        Tick(symbol="BTCUSDT", ts=1, price=100.0),
-        Tick(symbol="BTCUSDT", ts=2, price=101.0),
+        Tick(symbol="BTCUSDT", ts=1, price=100.0, volume=0.1),
+        Tick(symbol="BTCUSDT", ts=2, price=101.0, volume=0.2),
     ]

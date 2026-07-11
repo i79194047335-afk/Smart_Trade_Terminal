@@ -33,6 +33,7 @@ class Tick:
     symbol: str
     ts: int
     price: float
+    volume: float = 0.0
 
 
 @dataclass(frozen=True, slots=True)
@@ -53,3 +54,4 @@ class Candle:
     high: float
     low: float
     close: float
+    volume: float = 0.0
