@@ -7,7 +7,7 @@
 
 - **Phase 1 nearly complete.** Data contract + candle engine + Binance pipeline done; hygiene & hardening done.
 - **P2-S1 done** — Standard indicators UI: MA, EMA, BOLL (overlay on candles), MACD, KDJ, VOL, OBV (sub-panes). Indicator picker panel with toggle. Overlay pane fix + minHeight overflow fix applied.
-- **Next:** P2-S2 — Range bars (NEEDS-SPEC: engine model + rendering approach).
+- **Next:** P2-S3 — Indicator parameter configuration (periods for MA/EMA/BOLL etc.) — closes Phase 2.
 
 ## P0 — Foundation
 - [x] P0-S1 — GitHub repo created (empty, public)
@@ -36,7 +36,8 @@
 
 ## P2 — Indicators & chart features
 - [x] P2-S1 — Standard indicators UI (MA, EMA, MACD, BOLL, KDJ, VOL, OBV) — frontend only
-- [ ] P2-S2 — Range bars (engine + frontend) — NEEDS-SPEC
+- [ ] P2-S2 — Range bars (engine + frontend) — DEFERRED, revisit later; NEEDS-SPEC
+- [ ] P2-S3 — Indicator parameter configuration (periods for MA/EMA/BOLL etc.) — frontend only
 
 ## P3 — Drawing tools & custom indicators ⚠️
 - [ ] P3 — decide community forks vs official API (steps detailed when reached)
