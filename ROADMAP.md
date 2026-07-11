@@ -57,7 +57,7 @@ A web-based trading terminal aiming at TradingView-class functionality on an ope
 - `[x] P0-S9` — Local orchestration: `docker-compose` (backend + frontend). Tools: Docker.
 - `[x] P0-S10` — CI gates: GitHub Actions (ruff/mypy/pytest + typecheck/test/build + **gitleaks secret scan**); protect `main`. Tools: GitHub Actions, gitleaks.
 - `[x] P0-S11` — Wire Claude Code: run `/init`, merge into `CLAUDE.md`, confirm model routing; run one trial module through the agent → CI → review → merge loop. Tools: Claude Code.
-- `[ ] P0-S10a` — Add `pnpm lint` (ESLint) as a frontend gate in CI. Detected during P0-S11 `/init` review: the script exists in `package.json` but is not enforced by CI. Tools: GitHub Actions, ESLint.
+- `[x] P0-S10a` — Add `pnpm lint` (ESLint) as a frontend gate in CI. Detected during P0-S11 `/init` review: the script exists in `package.json` but is not enforced by CI. Tools: GitHub Actions, ESLint.
 
 ### P1 — Data layer & candle engine
 **Goal:** a live, multi-source chart working end-to-end for ≥1 crypto and ≥1 forex symbol.
@@ -68,12 +68,12 @@ A web-based trading terminal aiming at TradingView-class functionality on an ope
 - `[x] P1-S5` — REST endpoints: `/candles` (symbol, timeframe) + history loading. Serve FastAPI's auto-generated OpenAPI schema and export it so the frontend generates types from it (architecture rule #5) — no hand-written frontend types.
 - `[ ] P1-S6` — WebSocket live streaming to the frontend.
 - `[ ] P1-S7` — Frontend `ChartEngine` wrapper over KLineChart; render candles from backend; timeframe switching. Also enable `strict: true` in `frontend/tsconfig.app.json` (currently off; required by our TS-strict rule) before writing real frontend code.
-- `[ ] P1-S4a` — Add `.dockerignore` (root + backend/frontend as needed) to keep `.env`, `.git`, `node_modules`, and caches out of the Docker build context. Deferred hygiene; non-blocking. Flagged in external review (2026-07).
-- `[ ] P1-S4b` — Harden `BinanceDataSource`: auto-reconnect on WebSocket drop + basic rate-limit/backoff (the old `server.py` had a reconnect loop). Deferred hardening; non-blocking for dev. Flagged in external review (2026-07).
+- `[x] P1-S4a` — Add `.dockerignore` (root + backend/frontend as needed) to keep `.env`, `.git`, `node_modules`, and caches out of the Docker build context. Deferred hygiene; non-blocking. Flagged in external review (2026-07).
+- `[x] P1-S4b` — Harden `BinanceDataSource`: auto-reconnect on WebSocket drop + basic rate-limit/backoff (the old `server.py` had a reconnect loop). Deferred hardening; non-blocking for dev. Flagged in external review (2026-07).
 
 ### P2 — Indicators & chart features
 **Goal:** built-in indicators and core chart UX on top of the wrapper.
-- `[ ] P2-S1` — Standard indicators UI: add an indicator picker panel and wire klinecharts built-in indicators. Ship: MA, EMA, MACD, BOLL (Bollinger Bands), KDJ (Stochastic), VOL (Volume), OBV. All six are already registered in klinecharts v10 — no custom calculation needed, only `chart.createIndicator(name)` calls and UI controls (add/remove/configure). Frontend-only step.
+- `[x] P2-S1` — Standard indicators UI: add an indicator picker panel and wire klinecharts built-in indicators. Ship: MA, EMA, MACD, BOLL (Bollinger Bands), KDJ (Stochastic), VOL (Volume), OBV. All six are already registered in klinecharts v10 — no custom calculation needed, only `chart.createIndicator(name)` calls and UI controls (add/remove/configure). Frontend-only step.
 - `[ ] P2-S2` — Range bars: a non-time-based bar type where bars form by price range, not by clock. Requires changes in the candle engine (backend) and chart rendering (frontend). ⚠️ NEEDS-SPEC: define the engine model and rendering approach before coding.
 
 ### P3 — Drawing tools & custom indicators
@@ -112,3 +112,7 @@ Record every roadmap change here (date — what changed — why). Keeps the proj
 - (update) — Phase 1 reordered: build the end-to-end pipeline on Binance first (P1-S5 → P1-S6 → P1-S7), then P1-S3 (FXCM feeder) last, so the full source→engine→REST→WS→chart chain is proven before adding the second process. Folded scope: OpenAPI export → P1-S5 (arch rule #5); `strict: true` (tsconfig.app.json) → P1-S7. Added deferred non-blocking items P1-S4a (`.dockerignore`) and P1-S4b (Binance reconnect/rate-limit), flagged in external review.
 - (update) — P1-S5 done: `GET /candles` REST endpoint returns closed candle history (H1/H4/D1 loaded ready; M1/M3/M5/M15 via M1 + aggregation; sub-minute empty). Data source behind a swappable FastAPI dependency (fake in tests, Binance in prod). `CandleOut` Pydantic schema exposed via OpenAPI for future frontend type generation (rule #5). Forming candle intentionally deferred to P1-S6 (WebSocket). 6 tests (34 total) green; live-verified on VPS.
 - (update) — P2 spec resolved: P2-S1 = standard indicators UI (MA, EMA, MACD, BOLL/Bollinger, KDJ/Stochastic, VOL, OBV — all built-in to klinecharts v10, frontend-only); P2-S2 = range bars (non-time-based bar type, engine + frontend, NEEDS-SPEC for engine model). NEEDS-SPEC lifted from P2-S1.
+- (update) — P0-S10a done: `pnpm lint` (ESLint) step added to frontend CI job between Typecheck and Test. All existing code already passed lint — no source changes needed.
+- (update) — P1-S4a done: `.dockerignore` files created for `backend/` and `frontend/` (separate build contexts per docker-compose). Excludes `.env`, caches, `node_modules`, and IDE files from Docker images.
+- (update) — P1-S4b done: `BinanceDataSource` hardened. WebSocket auto-reconnect on connection drop (while-true + 5s backoff; does not catch GeneratorExit/CancelledError). HTTP 429 retry up to 3 attempts with Retry-After header. All 40 existing tests unaffected (hardening is in default impls only, tests inject fakes).
+- (update) — P2-S1 done: IndicatorPicker component with dropdown panel for 7 built-in klinecharts v10 indicators (MA, EMA, BOLL as overlay; MACD, KDJ, VOL, OBV as sub-pane). ChartEngineHandle.getChart() exposes chart instance; useChartEngine returns `chart` to consumers. All indicators use default parameters.
