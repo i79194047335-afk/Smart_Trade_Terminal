@@ -74,6 +74,7 @@ async def get_candles(
             high=candle.high,
             low=candle.low,
             close=candle.close,
+            volume=candle.volume,
         )
         for candle in closed
     ]

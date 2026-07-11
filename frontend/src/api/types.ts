@@ -18,4 +18,5 @@ export interface CandleOut {
   high: number
   low: number
   close: number
+  volume: number
 }

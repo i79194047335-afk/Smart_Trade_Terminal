@@ -54,9 +54,9 @@ TradeStreamOpener = Callable[[str], AsyncIterator[dict[str, Any]]]
 def _parse_klines(raw: list[list[Any]]) -> list[Candle]:
     """Convert Binance raw kline rows into our ``Candle`` objects.
 
-    Each Binance row is ``[openTimeMs, open, high, low, close, ...]`` with the
-    open time in milliseconds and the prices as strings. We keep only OHLC and
-    convert the time to whole seconds (our standard).
+    Each Binance row is ``[openTimeMs, open, high, low, close, volume, ...]`` with the
+    open time in milliseconds and the prices as strings. We keep OHLCV — volume
+    is the 6th field (index 5), needed for Volume and OBV indicators on the chart.
     """
     candles: list[Candle] = []
     for row in raw:
@@ -67,6 +67,7 @@ def _parse_klines(raw: list[list[Any]]) -> list[Candle]:
                 high=float(row[2]),
                 low=float(row[3]),
                 close=float(row[4]),
+                volume=float(row[5]),
             )
         )
     return candles
@@ -75,14 +76,16 @@ def _parse_klines(raw: list[list[Any]]) -> list[Candle]:
 def _parse_trade(symbol: str, message: dict[str, Any]) -> Tick:
     """Convert one Binance ``@trade`` message into a ``Tick``.
 
-    The relevant fields are ``p`` (trade price, a string) and ``T`` (trade time
-    in milliseconds). The symbol is taken from the caller so the tick carries
-    the exact symbol the consumer asked for.
+    The relevant fields are ``p`` (trade price, a string), ``T`` (trade time
+    in milliseconds), and ``q`` (trade quantity, a string — used as volume).
+    The symbol is taken from the caller so the tick carries the exact symbol
+    the consumer asked for.
     """
     return Tick(
         symbol=symbol,
         ts=int(message["T"]) // 1000,  # ms -> s
         price=float(message["p"]),
+        volume=float(message["q"]),
     )
 
 

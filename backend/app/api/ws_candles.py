@@ -85,6 +85,7 @@ async def ws_candles(
                         high=current.high,
                         low=current.low,
                         close=current.close,
+                        volume=current.volume,
                     ).model_dump()
                 )
     except WebSocketDisconnect:

@@ -84,6 +84,7 @@ def test_multiple_ticks_update_forming_candle(
         "high": 100.0,
         "low": 100.0,
         "close": 100.0,
+        "volume": 0.0,
     }
     assert second["high"] == 105.0
     assert third["low"] == 95.0

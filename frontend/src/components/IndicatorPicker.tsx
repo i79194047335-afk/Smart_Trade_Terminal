@@ -67,7 +67,11 @@ export default function IndicatorPicker({ chart }: Props) {
     if (activeNames.has(meta.name)) {
       chart.removeIndicator({ name: meta.name })
     } else {
-      chart.createIndicator(meta.name)
+      if (meta.group === 'overlay') {
+        chart.createIndicator(meta.name, { pane: { id: 'candle_pane' } })
+      } else {
+        chart.createIndicator(meta.name)
+      }
     }
     // Force a re-render so activeNames is recomputed from the chart.
     forceUpdate((n) => n + 1)

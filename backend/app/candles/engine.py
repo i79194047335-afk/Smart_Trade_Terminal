@@ -33,9 +33,10 @@ from app.data.models import Candle, Tick
 def aggregate(bars: list[Candle], seconds: int) -> list[Candle]:
     """Merge finer bars into coarser candles of ``seconds`` length.
 
-    Standard OHLC aggregation: within each time bucket the result takes the
-    first bar's ``open``, the highest ``high``, the lowest ``low``, and the
-    last bar's ``close``. Used to build historical M3/M5/M15 candles from M1.
+    Standard OHLCV aggregation: within each time bucket the result takes the
+    first bar's ``open``, the highest ``high``, the lowest ``low``, the last
+    bar's ``close``, and the **sum** of all ``volume`` values (volume is
+    additive). Used to build historical M3/M5/M15 candles from M1.
 
     Args:
         bars: Source candles, oldest-first (typically M1 history).
@@ -62,15 +63,17 @@ def aggregate(bars: list[Candle], seconds: int) -> list[Candle]:
                 high=bar.high,
                 low=bar.low,
                 close=bar.close,
+                volume=bar.volume,
             )
         else:
-            # Same bucket: extend high/low and move close to this bar's close.
+            # Same bucket: extend high/low, move close, sum volume.
             current = Candle(
                 time=current.time,  # type: ignore[union-attr]
                 open=current.open,  # type: ignore[union-attr]
                 high=max(current.high, bar.high),  # type: ignore[union-attr]
                 low=min(current.low, bar.low),  # type: ignore[union-attr]
                 close=bar.close,
+                volume=current.volume + bar.volume,  # type: ignore[union-attr]
             )
 
     if current is not None:
@@ -180,7 +183,7 @@ class CandleEngine:
             if current is None:
                 # First candle for this timeframe. For M1+ open at the seeded
                 # close if we have one (seamless seam); otherwise at price.
-                self._open_new_candle(tf, seconds, bucket, price, is_first=True)
+                self._open_new_candle(tf, seconds, bucket, price, tick.volume, is_first=True)
                 continue
 
             if bucket != self._bucket[tf]:
@@ -189,7 +192,7 @@ class CandleEngine:
                 # minute opens at the current price.
                 self._closed[tf].append(current)
                 self._seed_close[tf] = current.close
-                self._open_new_candle(tf, seconds, bucket, price, is_first=False)
+                self._open_new_candle(tf, seconds, bucket, price, tick.volume, is_first=False)
                 continue
 
             # Same bucket: extend the current candle with the new price.
@@ -199,6 +202,7 @@ class CandleEngine:
                 high=max(current.high, price),
                 low=min(current.low, price),
                 close=price,
+                volume=current.volume + tick.volume,
             )
 
     def _open_new_candle(
@@ -207,19 +211,23 @@ class CandleEngine:
         seconds: int,
         bucket: int,
         price: float,
+        volume: float,
         *,
         is_first: bool,
     ) -> None:
         """Start a fresh current candle for one timeframe.
 
         Decides the ``open`` price by the rules above and stores the new candle
-        and its bucket.
+        and its bucket. Volume starts at the first tick's quantity and
+        accumulates from subsequent ticks.
 
         Args:
             timeframe: The timeframe to open a candle for.
             seconds: That timeframe's length in seconds.
             bucket: The time bucket (start time) of the new candle.
             price: The current price.
+            volume: The volume (trade quantity) from the tick that triggered
+                this new candle.
             is_first: True if this is the very first candle for the timeframe
                 (no candle has closed yet in this run).
         """
@@ -237,6 +245,7 @@ class CandleEngine:
             high=max(open_price, price),
             low=min(open_price, price),
             close=price,
+            volume=volume,
         )
         self._bucket[timeframe] = bucket
         # ``is_first`` is accepted for clarity at the call sites; the open-price
