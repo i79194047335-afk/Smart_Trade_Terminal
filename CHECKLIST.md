@@ -5,13 +5,9 @@
 ## Legend
 `[x]` done · `[~]` in progress · `[ ]` planned · ⚠️ blocked on a NEEDS-SPEC item (see `ROADMAP.md`)
 
-- **Phase 1 in progress.** Data contract + candle engine done.
-- **P1-S2 done** — pure `CandleEngine` ported (per-symbol; aggregate M3/M5/M15; H1/H4/D1 ready; seamless seam); 22 tests green.
-- **P1-S4 done** — `BinanceDataSource` behind `DataSource` (REST klines history + `@trade` WS stream); injectable networking; 6 tests (28 total) green; live-verified on VPS (1000 M1 candles + live BTC ticks).
-- **P1-S5 done** — `GET /candles` REST endpoint (closed history via DataSource + CandleEngine); OpenAPI schema exposed; 6 endpoint tests (34 total) green; live-verified on VPS.
-- **P1-S6 done** — `/ws/candles` WebSocket endpoint (live forming candle via Binance ticks); verified on VPS.
-- **P1-S7 done** — Frontend ChartEngine over klinecharts v10 (REST history + WS live); TimeframeSwitcher (M1..D1); `strict:true` in tsconfig; Vite proxy; dark layout.
-- **Next:** P1-S3 — FXCM adapter (deferred) or P2 — Indicators & chart features.
+- **Phase 1 nearly complete.** Data contract + candle engine + Binance pipeline done; hygiene & hardening done.
+- **Phase 2 started.** P2-S1 (standard indicators) done.
+- **Next:** P1-S3 — FXCM adapter (deferred) or P2-S2 — Range bars (NEEDS-SPEC).
 
 ## P0 — Foundation
 - [x] P0-S1 — GitHub repo created (empty, public)
@@ -25,7 +21,7 @@
 - [x] P0-S9 — docker-compose (local dev)
 - [x] P0-S10 — CI gates + gitleaks scan + branch protection on main
 - [x] P0-S11 — Claude Code wired + one trial module through the loop
-- [ ] P0-S10a — Add frontend ESLint gate to CI (`pnpm lint`)
+- [x] P0-S10a — Add frontend ESLint gate to CI (`pnpm lint`)
 
 ## P1 — Data layer & candle engine
 - [x] P1-S1 — DataSource interface + Tick/Candle types (provider-neutral; fake source)
@@ -35,11 +31,11 @@
 - [x] P1-S5 — REST /candles + history (+ OpenAPI export)
 - [x] P1-S6 — WebSocket live stream
 - [x] P1-S7 — Frontend ChartEngine wrapper + timeframe switching (+ tsconfig strict:true)
-- [ ] P1-S4a — Add .dockerignore (deferred hygiene; non-blocking)
-- [ ] P1-S4b — Binance adapter hardening: reconnect + rate-limit (deferred; non-blocking)
+- [x] P1-S4a — Add .dockerignore (deferred hygiene; non-blocking)
+- [x] P1-S4b — Binance adapter hardening: reconnect + rate-limit (deferred; non-blocking)
 
 ## P2 — Indicators & chart features
-- [ ] P2-S1 — Standard indicators UI (MA, EMA, MACD, BOLL, KDJ, VOL, OBV) — frontend only
+- [x] P2-S1 — Standard indicators UI (MA, EMA, MACD, BOLL, KDJ, VOL, OBV) — frontend only
 - [ ] P2-S2 — Range bars (engine + frontend) — NEEDS-SPEC
 
 ## P3 — Drawing tools & custom indicators ⚠️
