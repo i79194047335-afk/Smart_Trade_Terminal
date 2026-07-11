@@ -6,8 +6,8 @@
 `[x]` done · `[~]` in progress · `[ ]` planned · ⚠️ blocked on a NEEDS-SPEC item (see `ROADMAP.md`)
 
 - **Phase 1 nearly complete.** Data contract + candle engine + Binance pipeline done; hygiene & hardening done.
-- **Phase 2 started.** P2-S1 (standard indicators) done.
-- **Next:** P1-S3 — FXCM adapter (deferred) or P2-S2 — Range bars (NEEDS-SPEC).
+- **P2-S1 done** — Standard indicators UI: MA, EMA, BOLL (overlay on candles), MACD, KDJ, VOL, OBV (sub-panes). Indicator picker panel with toggle. Overlay pane fix + minHeight overflow fix applied.
+- **Next:** P2-S2 — Range bars (NEEDS-SPEC: engine model + rendering approach).
 
 ## P0 — Foundation
 - [x] P0-S1 — GitHub repo created (empty, public)
