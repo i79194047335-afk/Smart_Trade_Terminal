@@ -81,6 +81,10 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
+      # Gate 1.5: lint (ESLint).
+      - name: Lint
+        run: pnpm lint
+
       # Gate 2: unit tests (vitest).
       - name: Test
         run: pnpm test
