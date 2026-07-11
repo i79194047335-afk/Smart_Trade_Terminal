@@ -1,0 +1,23 @@
+# frontend/.dockerignore — keep secrets, caches, and build artifacts out of the Docker image.
+#
+# The build context is ./frontend (see docker-compose.yml), so paths are relative
+# to the frontend directory.
+
+# Version control.
+.git
+.gitignore
+
+# Environment / secrets.
+.env
+.env.*
+
+# Node — the container runs pnpm install itself.
+node_modules
+
+# Build output — rebuilt inside the container.
+dist
+
+# IDE and editor files.
+.vscode
+.idea
+*.swp

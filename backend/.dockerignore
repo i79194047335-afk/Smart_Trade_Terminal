@@ -1,0 +1,26 @@
+# backend/.dockerignore — keep secrets, caches, and dev artifacts out of the Docker image.
+#
+# The build context is ./backend (see docker-compose.yml), so paths are relative
+# to the backend directory.
+
+# Version control (not present in a normal clone, but just in case).
+.git
+.gitignore
+
+# Environment / secrets — MUST stay out of the image.
+.env
+.env.*
+
+# Python bytecode and caches.
+__pycache__
+*.pyc
+.mypy_cache
+.ruff_cache
+.pytest_cache
+
+# Virtual environment (Docker uses its own).
+.venv
+venv
+
+# Tests — not needed in the production image.
+tests
