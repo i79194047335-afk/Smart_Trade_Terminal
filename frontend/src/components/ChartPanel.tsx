@@ -11,6 +11,7 @@ import { useState } from 'react'
 import { useChartEngine } from '../chart/useChartEngine'
 import { SWITCHER_TIMEFRAMES, type TimeframeLabel } from '../api/timeframes'
 import TimeframeSwitcher from './TimeframeSwitcher'
+import IndicatorPicker from './IndicatorPicker'
 
 export default function ChartPanel() {
   // Track the active timeframe so the switcher highlights the right button.
@@ -18,7 +19,7 @@ export default function ChartPanel() {
 
   // Mount the chart engine.  setChartTimeframe talks to klinecharts directly;
   // it does NOT cause a React re-render.
-  const { containerRef, setTimeframe: setChartTimeframe } = useChartEngine('BTCUSDT', 'M1')
+  const { containerRef, setTimeframe: setChartTimeframe, chart } = useChartEngine('BTCUSDT', 'M1')
 
   /** Called when the user clicks a timeframe button. */
   const handleTfChange = (tf: TimeframeLabel): void => {
@@ -28,11 +29,15 @@ export default function ChartPanel() {
 
   return (
     <div style={{ width: '100%', height: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <TimeframeSwitcher
-        timeframes={SWITCHER_TIMEFRAMES}
-        current={timeframe}
-        onChange={handleTfChange}
-      />
+      {/* Top bar: timeframe switcher + indicator picker. */}
+      <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+        <TimeframeSwitcher
+          timeframes={SWITCHER_TIMEFRAMES}
+          current={timeframe}
+          onChange={handleTfChange}
+        />
+        <IndicatorPicker chart={chart} />
+      </div>
       {/* The chart mounts into this div; it fills the remaining space. */}
       <div ref={containerRef} style={{ flex: 1 }} />
     </div>

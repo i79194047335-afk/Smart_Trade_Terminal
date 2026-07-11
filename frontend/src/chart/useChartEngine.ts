@@ -7,8 +7,9 @@
  * the chart — an infinite loop.
  */
 
-import { useEffect, useRef, useCallback } from 'react'
+import { useEffect, useRef, useCallback, useState } from 'react'
 import { createChartEngine, type ChartEngineHandle } from './ChartEngine'
+import type { Chart } from 'klinecharts'
 import type { TimeframeLabel } from '../api/timeframes'
 
 export interface UseChartEngineResult {
@@ -16,6 +17,8 @@ export interface UseChartEngineResult {
   containerRef: React.RefObject<HTMLDivElement | null>
   /** Switch the chart to a different timeframe. */
   setTimeframe: (tf: TimeframeLabel) => void
+  /** The underlying klinecharts Chart instance (null until mounted). */
+  chart: Chart | null
 }
 
 /**
@@ -38,6 +41,10 @@ export function useChartEngine(
   // without causing a React re-render (which would destroy the chart).
   const engineRef = useRef<ChartEngineHandle | null>(null)
 
+  // Track the chart instance so components like IndicatorPicker can use it.
+  // Null until the container mounts and the engine creates the chart.
+  const [chart, setChart] = useState<Chart | null>(null)
+
   useEffect(() => {
     const container = containerRef.current
     if (!container) {
@@ -48,10 +55,14 @@ export function useChartEngine(
     const engine = createChartEngine(container, { symbol, timeframe: initialTimeframe })
     engineRef.current = engine
 
+    // Expose the chart instance to React state so consumers re-render.
+    setChart(engine.getChart())
+
     // Cleanup on unmount or when `symbol` changes.
     return () => {
       engine.destroy()
       engineRef.current = null
+      setChart(null)
     }
   }, [symbol]) // eslint-disable-line react-hooks/exhaustive-deps
   // initialTimeframe is intentionally excluded — changing the timeframe
@@ -61,5 +72,5 @@ export function useChartEngine(
     engineRef.current?.setTimeframe(tf)
   }, [])
 
-  return { containerRef, setTimeframe }
+  return { containerRef, setTimeframe, chart }
 }

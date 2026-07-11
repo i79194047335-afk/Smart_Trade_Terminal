@@ -60,6 +60,8 @@ function wsUrl(symbol: string, timeframe: TimeframeLabel): string {
 export interface ChartEngineHandle {
   /** Switch the chart to a different timeframe. */
   setTimeframe: (tf: TimeframeLabel) => void
+  /** Return the underlying klinecharts Chart instance (null before init). */
+  getChart: () => Chart | null
   /** Tear down the chart, close the WebSocket, free resources. */
   destroy: () => void
 }
@@ -176,6 +178,8 @@ export function createChartEngine(
       // setPeriod triggers unsubscribeBar → resetData → getBars('init') → subscribeBar
       chart.setPeriod(timeframeToPeriod(tf))
     },
+
+    getChart: (): Chart | null => chart,
 
     destroy: (): void => {
       if (activeSocket) {
