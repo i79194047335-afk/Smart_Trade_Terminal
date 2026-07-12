@@ -6,8 +6,8 @@
 `[x]` done · `[~]` in progress · `[ ]` planned · ⚠️ blocked on a NEEDS-SPEC item (see `ROADMAP.md`)
 
 - **Phase 1 nearly complete.** Data contract + candle engine + Binance pipeline done; hygiene & hardening done.
-- **P2-S1 done** — Standard indicators UI: MA, EMA, BOLL (overlay on candles), MACD, KDJ, VOL, OBV (sub-panes). Indicator picker panel with toggle. Overlay pane fix + minHeight overflow fix applied.
-- **Next:** P2-S3 — Indicator parameter configuration (periods for MA/EMA/BOLL etc.) — closes Phase 2.
+- **P2-S3 done** — Indicator parameters are configurable from the UI (gear button per active indicator; MA/EMA/VOL take a variable number of lines, BOLL/MACD/KDJ/OBV have fixed slots). Functionally verified; the form's visual design is rough and is tracked as P2-S4.
+- **Next:** P2-S4 (UI polish, NEEDS-SPEC) or P3 — Drawing tools. P2-S2 (range bars) stays deferred.
 
 ## P0 — Foundation
 - [x] P0-S1 — GitHub repo created (empty, public)
@@ -37,7 +37,8 @@
 ## P2 — Indicators & chart features
 - [x] P2-S1 — Standard indicators UI (MA, EMA, MACD, BOLL, KDJ, VOL, OBV) — frontend only
 - [ ] P2-S2 — Range bars (engine + frontend) — DEFERRED, revisit later; NEEDS-SPEC
-- [ ] P2-S3 — Indicator parameter configuration (periods for MA/EMA/BOLL etc.) — frontend only
+- [x] P2-S3 — Indicator parameter configuration (periods for MA/EMA/BOLL etc.) — frontend only
+- [ ] P2-S4 — UI polish pass (settings form layout, top bar, chart theme) ⚠️ NEEDS-SPEC
 
 ## P3 — Drawing tools & custom indicators ⚠️
 - [ ] P3 — decide community forks vs official API (steps detailed when reached)
