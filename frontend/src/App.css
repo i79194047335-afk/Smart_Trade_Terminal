@@ -16,195 +16,243 @@
 }
 
 body {
-  background: #1a1a2e;
-  color: #e0e0e0;
+  background: #131722;
+  color: #d1d4dc;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
     Oxygen-Sans, Ubuntu, Cantarell, 'Helvetica Neue', sans-serif;
 }
 
-/* ── timeframe switcher ────────────────────────────────────────────── */
+/* ── terminal shell ─────────────────────────────────────────────────── */
+
+.terminal-shell {
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #131722;
+}
+
+.chart-container {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+
+/* ── toolbar (P2-S4 — TradingView-style) ───────────────────────────── */
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 8px;
+  background: #1e222d;
+  border-bottom: 1px solid #2a2e39;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.toolbar-left {
+  display: flex;
+  align-items: center;
+  min-width: 100px;
+}
+
+.toolbar-center {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  justify-content: center;
+}
+
+.toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Symbol badge — TV-style with a coloured dot. */
+.toolbar-symbol {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  cursor: default;
+  user-select: none;
+}
+.toolbar-symbol:hover {
+  background: #2a2e39;
+}
+
+.toolbar-symbol-icon {
+  color: #22c55e;
+  font-size: 10px;
+}
+
+.toolbar-symbol-text {
+  font-size: 14px;
+  font-weight: 600;
+  color: #d1d4dc;
+  letter-spacing: 0.3px;
+}
+
+/* ── timeframe switcher (restyled as TV pills) ─────────────────────── */
+
 .tf-switcher {
   display: flex;
-  gap: 4px;
-  padding: 8px 12px;
-  background: #16213e;
-  border-bottom: 1px solid #0f3460;
+  gap: 2px;
+  background: #2a2e39;
+  border-radius: 4px;
+  padding: 2px;
 }
 
 .tf-btn {
-  padding: 4px 14px;
-  border: 1px solid #0f3460;
-  border-radius: 4px;
+  padding: 3px 12px;
+  border: none;
+  border-radius: 3px;
   background: transparent;
-  color: #a0a0b8;
-  font-size: 14px;
+  color: #787b86;
+  font-size: 12px;
+  font-weight: 500;
   cursor: pointer;
-  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  transition: background 0.15s, color 0.15s;
+  font-family: inherit;
+  line-height: 1.4;
 }
 
 .tf-btn:hover {
-  background: #0f3460;
-  color: #e0e0e0;
+  background: #363a45;
+  color: #d1d4dc;
 }
 
 .tf-btn.active {
-  background: #e94560;
-  border-color: #e94560;
-  color: #ffffff;
+  background: #363a45;
+  color: #d1d4dc;
 }
 
-/* ── indicator picker ───────────────────────────────────────────────── */
+/* ── indicator picker (restyled for toolbar) ────────────────────────── */
 .indicator-picker {
   position: relative;
 }
 
 .indicator-toggle-btn {
-  padding: 4px 14px;
-  border: 1px solid #0f3460;
+  padding: 5px 12px;
+  border: none;
   border-radius: 4px;
   background: transparent;
-  color: #a0a0b8;
-  font-size: 14px;
+  color: #787b86;
+  font-size: 13px;
+  font-weight: 500;
   cursor: pointer;
-  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  transition: background 0.15s, color 0.15s;
+  font-family: inherit;
 }
 
 .indicator-toggle-btn:hover {
-  background: #0f3460;
-  color: #e0e0e0;
+  background: #2a2e39;
+  color: #d1d4dc;
 }
 
 .indicator-toggle-btn.active {
-  background: #e94560;
-  border-color: #e94560;
-  color: #ffffff;
+  background: #2a2e39;
+  color: #d1d4dc;
 }
 
 .indicator-toggle-btn:disabled {
-  opacity: 0.4;
+  opacity: 0.3;
   cursor: not-allowed;
 }
 
-/* Dropdown that appears below the toggle button. */
+/* Dropdown — TV-style popup. */
 .indicator-dropdown {
   position: absolute;
   top: 100%;
-  left: 0;
+  right: 0;
   margin-top: 4px;
-  min-width: 220px;
-  background: #1a1a2e;
-  border: 1px solid #0f3460;
+  min-width: 280px;
+  max-height: 480px;
+  overflow-y: auto;
+  background: #1e222d;
+  border: 1px solid #2a2e39;
   border-radius: 6px;
-  padding: 8px 0;
+  padding: 6px 0;
   z-index: 100;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
 }
 
-/* Group label (e.g. "Overlay (on candles)"). */
+/* Group label. */
 .indicator-group-label {
-  padding: 4px 12px 2px;
-  font-size: 11px;
-  color: #606080;
+  padding: 6px 14px 2px;
+  font-size: 10px;
+  color: #5a5d6b;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.8px;
+  font-weight: 600;
 }
 
-/* Individual indicator toggle items. */
-.indicator-item {
-  display: block;
-  width: 100%;
-  padding: 6px 12px;
-  border: none;
-  background: transparent;
-  color: #a0a0b8;
-  font-size: 13px;
-  text-align: left;
-  cursor: pointer;
-  transition: background 0.1s, color 0.1s;
-}
-
-.indicator-item:hover {
-  background: #0f3460;
-  color: #e0e0e0;
-}
-
-/* An indicator that is currently active on the chart. */
-.indicator-item.active {
-  background: rgba(233, 69, 96, 0.2);
-  color: #e94560;
-}
-
-.indicator-item.active:hover {
-  background: rgba(233, 69, 96, 0.35);
-}
-
-/* Subtle divider between overlay and sub-pane groups. */
+/* Subtle divider between groups. */
 .indicator-group + .indicator-group {
-  border-top: 1px solid #0f3460;
+  border-top: 1px solid #2a2e39;
   margin-top: 4px;
   padding-top: 4px;
 }
 
 /* ── P2-S6: multiple-instance rows ─────────────────────────────────── */
 
-/* Block wrapping one indicator type: name row + instance rows. */
 .indicator-type-block {
-  /* no extra padding — rows inside handle spacing */
+  /* no extra padding */
 }
 
-/* Row with the indicator type name and the [+] add button. */
 .indicator-type-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 4px 12px 2px;
+  padding: 5px 14px 3px;
 }
 
 .indicator-type-name {
   font-size: 12px;
-  color: #a0a0b8;
+  color: #787b86;
+  font-weight: 500;
 }
 
-/* The [+] button to add a new instance. */
 .indicator-add-btn {
   flex-shrink: 0;
   width: 20px;
   height: 20px;
   padding: 0;
-  border: 1px solid #0f3460;
+  border: none;
   border-radius: 3px;
   background: transparent;
-  color: #6080a0;
-  font-size: 14px;
+  color: #5a5d6b;
+  font-size: 16px;
   line-height: 1;
   cursor: pointer;
   text-align: center;
-  transition: color 0.15s, border-color 0.15s;
+  transition: color 0.15s, background 0.15s;
 }
 .indicator-add-btn:hover {
-  color: #e0e0e0;
-  border-color: #6080a0;
+  color: #d1d4dc;
+  background: #2a2e39;
 }
 
-/* One active instance row under its type. */
 .indicator-instance-row {
   display: flex;
   align-items: center;
   gap: 4px;
-  padding: 3px 12px 3px 16px; /* indented under the type name */
+  padding: 3px 14px 3px 18px;
   font-size: 11px;
-  color: #c0c0d0;
-  background: rgba(233, 69, 96, 0.08);
-  border-left: 2px solid #e94560;
-  margin: 1px 4px 1px 8px;
+  color: #d1d4dc;
+  background: rgba(41, 98, 255, 0.08);
+  border-left: 2px solid #2962ff;
+  margin: 1px 6px;
   border-radius: 0 3px 3px 0;
   transition: background 0.1s;
 }
 .indicator-instance-row:hover {
-  background: rgba(233, 69, 96, 0.18);
+  background: rgba(41, 98, 255, 0.15);
 }
 
-/* The instance label, e.g. "MA(5, 10, 30, 60)" */
 .indicator-instance-label {
   flex: 1;
   font-family: ui-monospace, Consolas, monospace;
@@ -213,43 +261,37 @@ body {
   text-overflow: ellipsis;
 }
 
-/* Remove (×) button on an individual instance. */
 .indicator-remove-instance {
   flex-shrink: 0;
   font-size: 14px;
-  color: #a0a0b8;
+  color: #5a5d6b;
   cursor: pointer;
   padding: 0 2px;
   line-height: 1;
   transition: color 0.15s;
 }
 .indicator-remove-instance:hover {
-  color: #e94560;
+  color: #ef5350;
 }
 
-/* ── indicator gear button ───────────────────────────────────────────── */
-
-/* The gear icon sits inside an active indicator item, right-aligned. */
+/* Gear icon inside instance row. */
 .indicator-gear {
-  float: right;
-  font-size: 14px;
-  opacity: 0.6;
+  flex-shrink: 0;
+  font-size: 13px;
+  color: #5a5d6b;
   cursor: pointer;
-  transition: opacity 0.15s;
-  /* Prevent the gear click from toggling the indicator off. */
-  pointer-events: auto;
+  transition: color 0.15s;
 }
-
 .indicator-gear:hover {
-  opacity: 1;
+  color: #d1d4dc;
 }
 
 /* ── indicator settings form ─────────────────────────────────────────── */
 
 .indicator-settings {
-  padding: 8px 12px 10px;
-  border-top: 1px solid #0f3460;
-  background: #16213e;
+  padding: 8px 14px 10px;
+  border-top: 1px solid #2a2e39;
+  background: #1a1d26;
   font-size: 12px;
 }
 
@@ -257,8 +299,8 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 6px;
-  color: #c0c0d0;
+  margin-bottom: 8px;
+  color: #d1d4dc;
   font-weight: 600;
   font-size: 13px;
 }
@@ -266,36 +308,35 @@ body {
 .settings-close-btn {
   background: none;
   border: none;
-  color: #a0a0b8;
+  color: #5a5d6b;
   font-size: 14px;
   cursor: pointer;
   padding: 0 2px;
   line-height: 1;
 }
-
 .settings-close-btn:hover {
-  color: #e94560;
+  color: #ef5350;
 }
 
 .indicator-settings-fields {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  margin-bottom: 6px;
+  gap: 5px;
+  margin-bottom: 8px;
 }
 
-/* Single field row. */
 .settings-field {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
 }
 
 .settings-label {
-  color: #808098;
-  font-size: 11px;
+  color: #5a5d6b;
+  font-size: 10px;
   text-transform: uppercase;
-  letter-spacing: 0.3px;
+  letter-spacing: 0.5px;
+  font-weight: 500;
 }
 
 .settings-input-row {
@@ -306,80 +347,71 @@ body {
 
 .settings-input {
   flex: 1;
-  padding: 3px 6px;
-  border: 1px solid #0f3460;
+  padding: 4px 8px;
+  border: 1px solid #2a2e39;
   border-radius: 3px;
-  background: #1a1a2e;
-  color: #e0e0e0;
+  background: #131722;
+  color: #d1d4dc;
   font-size: 12px;
   font-family: inherit;
   outline: none;
   transition: border-color 0.15s;
 }
-
 .settings-input:focus {
-  border-color: #e94560;
+  border-color: #2962ff;
 }
-
 .settings-input.invalid {
-  border-color: #e94560;
-  background: rgba(233, 69, 96, 0.08);
+  border-color: #ef5350;
+  background: rgba(239, 83, 80, 0.06);
 }
 
-/* Remove (×) button next to a variable-length slot. */
 .settings-remove-btn {
   flex-shrink: 0;
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   padding: 0;
-  border: 1px solid #0f3460;
+  border: none;
   border-radius: 3px;
   background: transparent;
-  color: #a0a0b8;
+  color: #5a5d6b;
   font-size: 14px;
   line-height: 1;
   cursor: pointer;
   text-align: center;
-  transition: color 0.15s, border-color 0.15s;
+  transition: color 0.15s, background 0.15s;
 }
-
 .settings-remove-btn:hover:not(:disabled) {
-  color: #e94560;
-  border-color: #e94560;
+  color: #ef5350;
+  background: #2a2e39;
 }
-
 .settings-remove-btn:disabled {
-  opacity: 0.25;
+  opacity: 0.2;
   cursor: not-allowed;
 }
 
-/* Inline error message below an invalid field. */
 .settings-error {
-  color: #e94560;
+  color: #ef5350;
   font-size: 10px;
 }
 
-/* "Add line" button for variable-length indicators. */
 .settings-add-btn {
   display: block;
   width: 100%;
-  padding: 3px 6px;
+  padding: 4px 8px;
   margin-bottom: 8px;
-  border: 1px dashed #0f3460;
+  border: 1px dashed #2a2e39;
   border-radius: 3px;
   background: transparent;
-  color: #6080a0;
+  color: #5a5d6b;
   font-size: 11px;
   cursor: pointer;
   transition: color 0.15s, border-color 0.15s;
 }
-
 .settings-add-btn:hover {
-  color: #e0e0e0;
-  border-color: #6080a0;
+  color: #d1d4dc;
+  border-color: #5a5d6b;
 }
 
-/* Action buttons row. */
 .indicator-settings-actions {
   display: flex;
   gap: 6px;
@@ -388,53 +420,47 @@ body {
 .settings-apply-btn,
 .settings-reset-btn {
   flex: 1;
-  padding: 4px 8px;
-  border: 1px solid #0f3460;
+  padding: 5px 10px;
+  border: none;
   border-radius: 3px;
   font-size: 12px;
+  font-weight: 500;
   font-family: inherit;
   cursor: pointer;
-  transition: background 0.15s, color 0.15s;
+  transition: background 0.15s;
 }
 
 .settings-apply-btn {
-  background: #e94560;
-  border-color: #e94560;
+  background: #2962ff;
   color: #ffffff;
 }
-
 .settings-apply-btn:hover:not(:disabled) {
-  background: #d63850;
+  background: #1e4bd8;
 }
-
 .settings-apply-btn:disabled {
-  opacity: 0.4;
+  opacity: 0.35;
   cursor: not-allowed;
 }
 
 .settings-reset-btn {
-  background: transparent;
-  color: #a0a0b8;
+  background: #2a2e39;
+  color: #d1d4dc;
 }
-
 .settings-reset-btn:hover {
-  background: #0f3460;
-  color: #e0e0e0;
+  background: #363a45;
 }
 
 /* ── colour & width inputs per line (P2-S5b) ─────────────────────────── */
 
-/* Colour picker next to each parameter's number input. */
 .settings-color-input {
   flex-shrink: 0;
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
   padding: 0;
-  border: 1px solid #0f3460;
+  border: 1px solid #2a2e39;
   border-radius: 3px;
   background: transparent;
   cursor: pointer;
-  /* Remove the browser's default picker chrome so only the swatch shows. */
   -webkit-appearance: none;
   appearance: none;
 }
@@ -446,20 +472,18 @@ body {
   border-radius: 2px;
 }
 
-/* Line width number input — compact, sits next to the colour swatch. */
 .settings-width-input {
   flex-shrink: 0;
-  width: 36px;
-  padding: 3px 2px;
-  border: 1px solid #0f3460;
+  width: 38px;
+  padding: 4px 2px;
+  border: 1px solid #2a2e39;
   border-radius: 3px;
-  background: #1a1a2e;
-  color: #e0e0e0;
+  background: #131722;
+  color: #d1d4dc;
   font-size: 11px;
   font-family: inherit;
   text-align: center;
   outline: none;
-  /* Hide browser spinners — they take too much room at this size. */
   -moz-appearance: textfield;
 }
 .settings-width-input::-webkit-inner-spin-button,
@@ -468,13 +492,11 @@ body {
   margin: 0;
 }
 .settings-width-input:focus {
-  border-color: #e94560;
+  border-color: #2962ff;
 }
 
 /* ── crosshair legend (P2-S5a) ──────────────────────────────────────── */
 
-/* Floating legend in the top-left corner of the chart area.
-   pointer-events: none lets mouse events pass through to the canvas. */
 .crosshair-legend {
   position: absolute;
   top: 8px;
@@ -489,10 +511,10 @@ body {
 .crosshair-legend-item {
   font-size: 11px;
   font-family: ui-monospace, Consolas, monospace;
-  color: #e0e0e0;
-  background: rgba(22, 33, 62, 0.85);
-  padding: 2px 6px;
+  color: #d1d4dc;
+  background: rgba(30, 34, 45, 0.9);
+  padding: 2px 8px;
   border-radius: 3px;
   white-space: nowrap;
-  line-height: 1.4;
+  line-height: 1.5;
 }
