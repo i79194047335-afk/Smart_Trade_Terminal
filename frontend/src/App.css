@@ -39,10 +39,12 @@ body {
   position: relative;
 }
 
-/* The klinecharts canvas mounts into this div. Keep it size-filling. */
+/* The klinecharts canvas mounts into this div.
+   position:absolute + inset:0 makes it fill .chart-area regardless of
+   percentage-height quirks in flex children. */
 .chart-container {
-  width: 100%;
-  height: 100%;
+  position: absolute;
+  inset: 0;
 }
 
 /* ── toolbar (P2-S4 — TradingView-style) ───────────────────────────── */
