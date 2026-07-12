@@ -231,7 +231,7 @@ export default function IndicatorSettings({
       styles: {
         lines: numeric.map((_, i) => ({
           color: colors[i] ?? defaultColor(i),
-          size: widths[i] ?? 1,
+          size: Math.max(1, widths[i] ?? 1),
         })),
       },
     })

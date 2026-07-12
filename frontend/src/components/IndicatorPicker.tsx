@@ -24,7 +24,7 @@
  * and cleaned up when the instance is removed.
  */
 
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 import type { Chart, Indicator } from 'klinecharts'
 import { INDICATORS, type IndicatorMeta } from '../chart/indicators'
 import IndicatorSettings from './IndicatorSettings'
@@ -113,6 +113,13 @@ export default function IndicatorPicker({ chart }: Props) {
   // Which indicator instance's settings panel is currently open (instance id, or null).
   const [settingsFor, setSettingsFor] = useState<string | null>(null)
 
+  // When the chart instance is recreated (e.g. symbol change), all old
+  // indicator instances and their reference-level overlays are destroyed.
+  // Clear the tracking map so we don't accumulate dead overlay IDs.
+  useEffect(() => {
+    referenceOverlayIds.clear()
+  }, [chart])
+
   // Read the full list of active indicator instances from the chart.
   const activeInstances: Indicator[] = chart ? chart.getIndicators() : []
 
@@ -166,6 +173,14 @@ export default function IndicatorPicker({ chart }: Props) {
 
   const overlayIndicators = INDICATORS.filter((i) => i.group === 'overlay')
   const subPaneIndicators = INDICATORS.filter((i) => i.group === 'sub-pane')
+
+  // Resolve the indicator instance + metadata whose settings panel is open.
+  const settingsInstance = settingsFor
+    ? activeInstances.find((inst) => inst.id === settingsFor) ?? null
+    : null
+  const settingsMeta = settingsInstance
+    ? INDICATORS.find((m) => m.name === settingsInstance.name) ?? null
+    : null
 
   return (
     <div className="indicator-picker">
@@ -223,22 +238,18 @@ export default function IndicatorPicker({ chart }: Props) {
                       </span>
                     </div>
                   ))}
-                  {/* Inline settings for the selected instance */}
-                  {instances.some((inst) => inst.id === settingsFor) && chart && (() => {
-                    const inst = instances.find((i) => i.id === settingsFor)!
-                    const meta = INDICATORS.find((m) => m.name === inst.name)!
-                    return (
-                      <IndicatorSettings
-                        chart={chart}
-                        id={inst.id}
-                        name={inst.name}
-                        paramLabels={meta.paramLabels}
-                        variableLength={meta.variableLength}
-                        defaultParams={meta.defaultParams}
-                        onClose={closeSettings}
-                      />
-                    )
-                  })()}
+                  {/* Inline settings for the selected instance (if it belongs to this type) */}
+                  {settingsInstance && settingsMeta && settingsInstance.name === meta.name && chart && (
+                    <IndicatorSettings
+                      chart={chart}
+                      id={settingsInstance.id}
+                      name={settingsInstance.name}
+                      paramLabels={settingsMeta.paramLabels}
+                      variableLength={settingsMeta.variableLength}
+                      defaultParams={settingsMeta.defaultParams}
+                      onClose={closeSettings}
+                    />
+                  )}
                 </div>
               )
             })}
@@ -285,22 +296,18 @@ export default function IndicatorPicker({ chart }: Props) {
                       </span>
                     </div>
                   ))}
-                  {/* Inline settings */}
-                  {instances.some((inst) => inst.id === settingsFor) && chart && (() => {
-                    const inst = instances.find((i) => i.id === settingsFor)!
-                    const meta = INDICATORS.find((m) => m.name === inst.name)!
-                    return (
-                      <IndicatorSettings
-                        chart={chart}
-                        id={inst.id}
-                        name={inst.name}
-                        paramLabels={meta.paramLabels}
-                        variableLength={meta.variableLength}
-                        defaultParams={meta.defaultParams}
-                        onClose={closeSettings}
-                      />
-                    )
-                  })()}
+                  {/* Inline settings (if this type owns the open settings) */}
+                  {settingsInstance && settingsMeta && settingsInstance.name === meta.name && chart && (
+                    <IndicatorSettings
+                      chart={chart}
+                      id={settingsInstance.id}
+                      name={settingsInstance.name}
+                      paramLabels={settingsMeta.paramLabels}
+                      variableLength={settingsMeta.variableLength}
+                      defaultParams={settingsMeta.defaultParams}
+                      onClose={closeSettings}
+                    />
+                  )}
                 </div>
               )
             })}
