@@ -144,3 +144,198 @@ body {
   margin-top: 4px;
   padding-top: 4px;
 }
+
+/* ── indicator gear button ───────────────────────────────────────────── */
+
+/* The gear icon sits inside an active indicator item, right-aligned. */
+.indicator-gear {
+  float: right;
+  font-size: 14px;
+  opacity: 0.6;
+  cursor: pointer;
+  transition: opacity 0.15s;
+  /* Prevent the gear click from toggling the indicator off. */
+  pointer-events: auto;
+}
+
+.indicator-gear:hover {
+  opacity: 1;
+}
+
+/* ── indicator settings form ─────────────────────────────────────────── */
+
+.indicator-settings {
+  padding: 8px 12px 10px;
+  border-top: 1px solid #0f3460;
+  background: #16213e;
+  font-size: 12px;
+}
+
+.indicator-settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  color: #c0c0d0;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.settings-close-btn {
+  background: none;
+  border: none;
+  color: #a0a0b8;
+  font-size: 14px;
+  cursor: pointer;
+  padding: 0 2px;
+  line-height: 1;
+}
+
+.settings-close-btn:hover {
+  color: #e94560;
+}
+
+.indicator-settings-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+/* Single field row. */
+.settings-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.settings-label {
+  color: #808098;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.settings-input-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.settings-input {
+  flex: 1;
+  padding: 3px 6px;
+  border: 1px solid #0f3460;
+  border-radius: 3px;
+  background: #1a1a2e;
+  color: #e0e0e0;
+  font-size: 12px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.settings-input:focus {
+  border-color: #e94560;
+}
+
+.settings-input.invalid {
+  border-color: #e94560;
+  background: rgba(233, 69, 96, 0.08);
+}
+
+/* Remove (×) button next to a variable-length slot. */
+.settings-remove-btn {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid #0f3460;
+  border-radius: 3px;
+  background: transparent;
+  color: #a0a0b8;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  text-align: center;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.settings-remove-btn:hover:not(:disabled) {
+  color: #e94560;
+  border-color: #e94560;
+}
+
+.settings-remove-btn:disabled {
+  opacity: 0.25;
+  cursor: not-allowed;
+}
+
+/* Inline error message below an invalid field. */
+.settings-error {
+  color: #e94560;
+  font-size: 10px;
+}
+
+/* "Add line" button for variable-length indicators. */
+.settings-add-btn {
+  display: block;
+  width: 100%;
+  padding: 3px 6px;
+  margin-bottom: 8px;
+  border: 1px dashed #0f3460;
+  border-radius: 3px;
+  background: transparent;
+  color: #6080a0;
+  font-size: 11px;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.settings-add-btn:hover {
+  color: #e0e0e0;
+  border-color: #6080a0;
+}
+
+/* Action buttons row. */
+.indicator-settings-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.settings-apply-btn,
+.settings-reset-btn {
+  flex: 1;
+  padding: 4px 8px;
+  border: 1px solid #0f3460;
+  border-radius: 3px;
+  font-size: 12px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.settings-apply-btn {
+  background: #e94560;
+  border-color: #e94560;
+  color: #ffffff;
+}
+
+.settings-apply-btn:hover:not(:disabled) {
+  background: #d63850;
+}
+
+.settings-apply-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.settings-reset-btn {
+  background: transparent;
+  color: #a0a0b8;
+}
+
+.settings-reset-btn:hover {
+  background: #0f3460;
+  color: #e0e0e0;
+}
