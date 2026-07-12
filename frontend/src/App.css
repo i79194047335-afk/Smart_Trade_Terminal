@@ -32,10 +32,17 @@ body {
   background: #131722;
 }
 
-.chart-container {
+/* Wrapper that holds the chart canvas and the crosshair legend overlay. */
+.chart-area {
   flex: 1;
   min-height: 0;
   position: relative;
+}
+
+/* The klinecharts canvas mounts into this div. Keep it size-filling. */
+.chart-container {
+  width: 100%;
+  height: 100%;
 }
 
 /* ── toolbar (P2-S4 — TradingView-style) ───────────────────────────── */
