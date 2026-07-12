@@ -38,7 +38,7 @@
 - [x] P2-S1 — Standard indicators UI (MA, EMA, MACD, BOLL, KDJ, VOL, OBV) — frontend only
 - [ ] P2-S2 — Range bars (engine + frontend) — DEFERRED, revisit later; NEEDS-SPEC
 - [x] P2-S3 — Indicator parameter configuration (periods for MA/EMA/BOLL etc.) — frontend only
-- [ ] P2-S4 — UI polish pass (settings form layout, top bar, chart theme) ⚠️ NEEDS-SPEC
+- [x] P2-S4 — UI polish pass (TradingView-style toolbar, dark theme)
 - [x] P2-S5 — Indicator follow-up features (legend, colour/width, reference levels)
 - [x] P2-S6 — Multiple instances of one indicator type
 
