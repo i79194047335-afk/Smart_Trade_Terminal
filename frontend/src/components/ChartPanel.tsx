@@ -36,12 +36,13 @@ export default function ChartPanel() {
         chart={chart}
       />
 
-      {/* The chart fills the remaining space below the toolbar.
-          The wrapper div is position:relative so the crosshair legend
-          (absolutely positioned) overlays the chart canvas without being
-          a child of the klinecharts container (which the library clears). */}
-      <div className="chart-area">
-        <div ref={containerRef} className="chart-container" />
+      {/* Chart area wrapper: flex:1 fills remaining height, position:relative
+          allows the crosshair legend to overlay the chart canvas. */}
+      <div style={{ flex: 1, minHeight: 0, position: 'relative' }}>
+        {/* klinecharts mounts into this div. Inline styles only — the
+            library reads offsetWidth/offsetHeight, which depend on the
+            container filling the parent. */}
+        <div ref={containerRef} style={{ width: '100%', height: '100%' }} />
         <CrosshairLegend chart={chart} />
       </div>
     </div>
