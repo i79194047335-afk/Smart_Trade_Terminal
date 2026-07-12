@@ -7,7 +7,7 @@
 
 - **Phase 1 nearly complete.** Data contract + candle engine + Binance pipeline done; hygiene & hardening done.
 - **P2-S3 done** — Indicator parameters are configurable from the UI (gear button per active indicator; MA/EMA/VOL take a variable number of lines, BOLL/MACD/KDJ/OBV have fixed slots). Functionally verified; the form's visual design is rough and is tracked as P2-S4.
-- **Next:** P2-S4 (UI polish, NEEDS-SPEC) or P3 — Drawing tools. P2-S2 (range bars) stays deferred.
+- **Next:** P2-S4 (UI polish, NEEDS-SPEC), then P2-S5 (legend/colour/width/reference-levels), P2-S6 (multiple instances). P2-S2 (range bars) stays deferred.
 
 ## P0 — Foundation
 - [x] P0-S1 — GitHub repo created (empty, public)
@@ -39,9 +39,14 @@
 - [ ] P2-S2 — Range bars (engine + frontend) — DEFERRED, revisit later; NEEDS-SPEC
 - [x] P2-S3 — Indicator parameter configuration (periods for MA/EMA/BOLL etc.) — frontend only
 - [ ] P2-S4 — UI polish pass (settings form layout, top bar, chart theme) ⚠️ NEEDS-SPEC
+- [ ] P2-S5 — Indicator follow-up features (legend, colour/width, reference levels)
+- [ ] P2-S6 — Multiple instances of one indicator type
 
-## P3 — Drawing tools & custom indicators ⚠️
-- [ ] P3 — decide community forks vs official API (steps detailed when reached)
+## P3 — Drawing tools & custom indicators
+- [ ] P3-S1 — Evaluate overlay API vs forks; confirm TF-switch coordinate handling ⚠️ NEEDS-SPEC (resolved by this step)
+- [ ] P3-S2 — Core drawing tools (trend line, rectangle, horizontal line, price alert)
+- [ ] P3-S3 — Right-click context menu
+- [ ] P3-S4 — Position tool
 
 ## P4 — Multi-window layouts & persistence ⚠️
 - [ ] P4 — depends on auth decision (steps detailed when reached)
