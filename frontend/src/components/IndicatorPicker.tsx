@@ -1,25 +1,99 @@
 /**
- * IndicatorPicker — a dropdown panel that lets the user toggle klinecharts
- * built-in indicators on and off, and configure their parameters (P2-S3).
+ * IndicatorPicker — a dropdown panel that lets the user manage klinecharts
+ * built-in indicators (add, configure, remove).
  *
- * Clicking an inactive indicator calls chart.createIndicator(name), which
- * adds it to the chart (overlay on the main pane for MA/EMA/BOLL, a new
- * sub-pane for MACD/KDJ/VOL/OBV).  Clicking an active indicator calls
- * chart.removeIndicator({ name }), which removes all instances of it.
+ * ## P2-S6: multiple-instance support
  *
- * Each active indicator gets a small gear (⚙) button. Clicking it opens
- * an IndicatorSettings form where the user edits that indicator's
- * calcParams (periods, etc.). The gear click is stopped from bubbling so
- * it does NOT toggle the indicator off.
+ * klinecharts v10 already supports multiple instances of one indicator type
+ * — createIndicator returns a unique id, and getIndicators/removeIndicator/
+ * overrideIndicator all accept { id } filters.  This component now tracks
+ * each instance by its unique id instead of grouping only by name.
  *
- * The component reads the currently-active indicators from the chart on
- * mount and after every add/remove to keep the toggle state in sync.
+ * **UI model:**
+ * - Each indicator type shows a row with a [+] button.  Clicking it *adds*
+ *   a new instance (with default params).
+ * - Active instances are listed below the type name with their calcParams,
+ *   a gear (⚙) button for settings, and an × button to remove.
+ * - There is no global "toggle" — you always add a new instance; removing
+ *   is per-instance.
+ *
+ * ## Reference levels (P2-S5c)
+ *
+ * Oscillator indicators (MACD, KDJ) get reference-level priceLine overlays
+ * drawn on their sub-pane.  Overlay IDs are tracked per indicator instance
+ * and cleaned up when the instance is removed.
  */
 
-import { useState } from 'react'
-import type { Chart } from 'klinecharts'
+import { useState, useCallback } from 'react'
+import type { Chart, Indicator } from 'klinecharts'
 import { INDICATORS, type IndicatorMeta } from '../chart/indicators'
 import IndicatorSettings from './IndicatorSettings'
+
+// ── reference levels (P2-S5c) ───────────────────────────────────────────
+
+/** Reference levels to draw on oscillator panes. */
+const REFERENCE_LEVELS: Record<string, number[]> = {
+  KDJ: [0, 20, 50, 80, 100],
+  MACD: [0],
+}
+
+/**
+ * Track reference-level overlay IDs keyed by indicator instance id.
+ * Lives outside React state — overlays are chart side effects.
+ */
+const referenceOverlayIds = new Map<string, string[]>()
+
+/** Add reference-level priceLine overlays for an oscillator instance. */
+function addReferenceLevels(chart: Chart, instanceId: string, indicatorName: string): void {
+  const levels = REFERENCE_LEVELS[indicatorName]
+  if (!levels || levels.length === 0) return
+
+  const indicators = chart.getIndicators({ id: instanceId })
+  const paneId = indicators[0]?.paneId
+  if (!paneId) return
+
+  const now = Math.floor(Date.now() / 1000)
+  const ids: string[] = []
+
+  for (const level of levels) {
+    const id = chart.createOverlay({
+      name: 'priceLine',
+      paneId,
+      lock: true,
+      points: [{ timestamp: now, value: level }],
+      styles: {
+        line: {
+          color: level === 50 ? '#808098' : '#3a3a5c',
+          size: level === 50 ? 2 : 1,
+          style: level === 50 ? 'solid' : 'dashed',
+          dashedValue: [4, 4],
+        },
+      },
+    }) as string | null
+    if (id) ids.push(id)
+  }
+
+  referenceOverlayIds.set(instanceId, ids)
+}
+
+/** Remove reference-level overlays for an indicator instance. */
+function removeReferenceLevels(chart: Chart, instanceId: string): void {
+  const ids = referenceOverlayIds.get(instanceId)
+  if (!ids) return
+  for (const id of ids) {
+    chart.removeOverlay({ id })
+  }
+  referenceOverlayIds.delete(instanceId)
+}
+
+// ── helpers ────────────────────────────────────────────────────────────
+
+/** Build a short description of an instance, e.g. "MA(5, 10, 30)" */
+function instanceLabel(ind: Indicator): string {
+  const params = ind.calcParams as number[]
+  if (!params || params.length === 0) return ind.name
+  return `${ind.name}(${params.join(', ')})`
+}
 
 // ── props ──────────────────────────────────────────────────────────────
 
@@ -31,49 +105,64 @@ interface Props {
 // ── component ──────────────────────────────────────────────────────────
 
 export default function IndicatorPicker({ chart }: Props) {
-  // Whether the dropdown is currently open.
   const [open, setOpen] = useState(false)
 
-  // A dummy state we bump after every add/remove so the component re-renders
-  // and re-reads the active indicator list from the chart.
+  // Dummy state bumped after every add/remove so the component re-renders.
   const [, forceUpdate] = useState(0)
 
-  // Which indicator's settings panel is currently open (null = none).
+  // Which indicator instance's settings panel is currently open (instance id, or null).
   const [settingsFor, setSettingsFor] = useState<string | null>(null)
 
-  // Derive the set of active indicator names from the chart on every render.
-  // This avoids calling setState inside useEffect (which triggers the
-  // react-hooks/set-state-in-effect lint rule in React 19).
-  const activeNames: Set<string> = chart
-    ? new Set(chart.getIndicators().map((ind) => ind.name))
-    : new Set()
+  // Read the full list of active indicator instances from the chart.
+  const activeInstances: Indicator[] = chart ? chart.getIndicators() : []
 
-  /** Toggle an indicator: add if inactive, remove if active. */
-  const toggle = (meta: IndicatorMeta): void => {
-    if (!chart) return
-    if (activeNames.has(meta.name)) {
-      chart.removeIndicator({ name: meta.name })
-      // If the settings panel was open for this indicator, close it.
-      setSettingsFor((prev) => (prev === meta.name ? null : prev))
-    } else {
-      if (meta.group === 'overlay') {
-        chart.createIndicator(meta.name, { pane: { id: 'candle_pane' } })
-      } else {
-        chart.createIndicator(meta.name)
+  /** Add a new instance of an indicator type with default params. */
+  const addInstance = useCallback(
+    (meta: IndicatorMeta): void => {
+      if (!chart) return
+      const result = meta.group === 'overlay'
+        ? chart.createIndicator(meta.name, { pane: { id: 'candle_pane' } })
+        : chart.createIndicator(meta.name)
+      // createIndicator returns string|null for a single name; we pass a string so result is string|null.
+      const id = result as string | null
+      if (id) {
+        addReferenceLevels(chart, id, meta.name)
+        forceUpdate((n) => n + 1)
       }
-    }
-    // Force a re-render so activeNames is recomputed from the chart.
-    forceUpdate((n) => n + 1)
-  }
+    },
+    [chart],
+  )
 
-  /** Open settings for an active indicator; stop propagation so the toggle
-   *  isn't triggered. */
-  const openSettings = (e: React.MouseEvent, name: string): void => {
-    e.stopPropagation()
-    setSettingsFor(name)
-  }
+  /** Remove a specific indicator instance by id. */
+  const removeInstance = useCallback(
+    (instanceId: string): void => {
+      if (!chart) return
+      removeReferenceLevels(chart, instanceId)
+      chart.removeIndicator({ id: instanceId })
+      setSettingsFor((prev) => (prev === instanceId ? null : prev))
+      forceUpdate((n) => n + 1)
+    },
+    [chart],
+  )
 
-  const closeSettings = (): void => setSettingsFor(null)
+  /** Open settings for a specific instance. */
+  const openSettings = useCallback(
+    (e: React.MouseEvent, instanceId: string): void => {
+      e.stopPropagation()
+      setSettingsFor(instanceId)
+    },
+    [],
+  )
+
+  const closeSettings = useCallback((): void => setSettingsFor(null), [])
+
+  // Group active instances by indicator name for display.
+  const instancesByName = new Map<string, Indicator[]>()
+  for (const inst of activeInstances) {
+    const list = instancesByName.get(inst.name) ?? []
+    list.push(inst)
+    instancesByName.set(inst.name, list)
+  }
 
   const overlayIndicators = INDICATORS.filter((i) => i.group === 'overlay')
   const subPaneIndicators = INDICATORS.filter((i) => i.group === 'sub-pane')
@@ -93,76 +182,125 @@ export default function IndicatorPicker({ chart }: Props) {
       {/* Dropdown list */}
       {open && (
         <div className="indicator-dropdown" onClick={(e) => e.stopPropagation()}>
+          {/* ── Overlay group ─────────────────────────────── */}
           <div className="indicator-group">
             <div className="indicator-group-label">Overlay (on candles)</div>
-            {overlayIndicators.map((ind) => {
-              const isActive = activeNames.has(ind.name)
+            {overlayIndicators.map((meta) => {
+              const instances = instancesByName.get(meta.name) ?? []
               return (
-                <div key={ind.name}>
-                  <button
-                    className={`indicator-item${isActive ? ' active' : ''}`}
-                    onClick={() => toggle(ind)}
-                    type="button"
-                  >
-                    {ind.label}
-                    {isActive && (
+                <div key={meta.name} className="indicator-type-block">
+                  {/* Type row: name + add button */}
+                  <div className="indicator-type-row">
+                    <span className="indicator-type-name">{meta.label}</span>
+                    <button
+                      className="indicator-add-btn"
+                      onClick={() => addInstance(meta)}
+                      type="button"
+                      title={`Add ${meta.name}`}
+                    >
+                      +
+                    </button>
+                  </div>
+                  {/* Instance rows */}
+                  {instances.map((inst) => (
+                    <div key={inst.id} className="indicator-instance-row">
+                      <span className="indicator-instance-label">
+                        {instanceLabel(inst)}
+                      </span>
                       <span
                         className="indicator-gear"
-                        onClick={(e) => openSettings(e, ind.name)}
-                        title="Configure parameters"
+                        onClick={(e) => openSettings(e, inst.id)}
+                        title="Configure"
                       >
                         ⚙
                       </span>
-                    )}
-                  </button>
-                  {/* Inline settings form below this indicator */}
-                  {settingsFor === ind.name && chart && (
-                    <IndicatorSettings
-                      chart={chart}
-                      name={ind.name}
-                      paramLabels={ind.paramLabels}
-                      variableLength={ind.variableLength}
-                      defaultParams={ind.defaultParams}
-                      onClose={closeSettings}
-                    />
-                  )}
+                      <span
+                        className="indicator-remove-instance"
+                        onClick={() => removeInstance(inst.id)}
+                        title="Remove"
+                      >
+                        ×
+                      </span>
+                    </div>
+                  ))}
+                  {/* Inline settings for the selected instance */}
+                  {instances.some((inst) => inst.id === settingsFor) && chart && (() => {
+                    const inst = instances.find((i) => i.id === settingsFor)!
+                    const meta = INDICATORS.find((m) => m.name === inst.name)!
+                    return (
+                      <IndicatorSettings
+                        chart={chart}
+                        id={inst.id}
+                        name={inst.name}
+                        paramLabels={meta.paramLabels}
+                        variableLength={meta.variableLength}
+                        defaultParams={meta.defaultParams}
+                        onClose={closeSettings}
+                      />
+                    )
+                  })()}
                 </div>
               )
             })}
           </div>
+
+          {/* ── Sub-pane group ───────────────────────────── */}
           <div className="indicator-group">
             <div className="indicator-group-label">Sub-pane (below chart)</div>
-            {subPaneIndicators.map((ind) => {
-              const isActive = activeNames.has(ind.name)
+            {subPaneIndicators.map((meta) => {
+              const instances = instancesByName.get(meta.name) ?? []
               return (
-                <div key={ind.name}>
-                  <button
-                    className={`indicator-item${isActive ? ' active' : ''}`}
-                    onClick={() => toggle(ind)}
-                    type="button"
-                  >
-                    {ind.label}
-                    {isActive && (
+                <div key={meta.name} className="indicator-type-block">
+                  {/* Type row */}
+                  <div className="indicator-type-row">
+                    <span className="indicator-type-name">{meta.label}</span>
+                    <button
+                      className="indicator-add-btn"
+                      onClick={() => addInstance(meta)}
+                      type="button"
+                      title={`Add ${meta.name}`}
+                    >
+                      +
+                    </button>
+                  </div>
+                  {/* Instance rows */}
+                  {instances.map((inst) => (
+                    <div key={inst.id} className="indicator-instance-row">
+                      <span className="indicator-instance-label">
+                        {instanceLabel(inst)}
+                      </span>
                       <span
                         className="indicator-gear"
-                        onClick={(e) => openSettings(e, ind.name)}
-                        title="Configure parameters"
+                        onClick={(e) => openSettings(e, inst.id)}
+                        title="Configure"
                       >
                         ⚙
                       </span>
-                    )}
-                  </button>
-                  {/* Inline settings form below this indicator */}
-                  {settingsFor === ind.name && chart && (
-                    <IndicatorSettings
-                      chart={chart}
-                      name={ind.name}
-                      paramLabels={ind.paramLabels}
-                      variableLength={ind.variableLength}
-                      defaultParams={ind.defaultParams}
-                      onClose={closeSettings}
-                    />
-                  )}
+                      <span
+                        className="indicator-remove-instance"
+                        onClick={() => removeInstance(inst.id)}
+                        title="Remove"
+                      >
+                        ×
+                      </span>
+                    </div>
+                  ))}
+                  {/* Inline settings */}
+                  {instances.some((inst) => inst.id === settingsFor) && chart && (() => {
+                    const inst = instances.find((i) => i.id === settingsFor)!
+                    const meta = INDICATORS.find((m) => m.name === inst.name)!
+                    return (
+                      <IndicatorSettings
+                        chart={chart}
+                        id={inst.id}
+                        name={inst.name}
+                        paramLabels={meta.paramLabels}
+                        variableLength={meta.variableLength}
+                        defaultParams={meta.defaultParams}
+                        onClose={closeSettings}
+                      />
+                    )
+                  })()}
                 </div>
               )
             })}

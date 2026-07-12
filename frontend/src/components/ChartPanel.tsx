@@ -12,6 +12,7 @@ import { useChartEngine } from '../chart/useChartEngine'
 import { SWITCHER_TIMEFRAMES, type TimeframeLabel } from '../api/timeframes'
 import TimeframeSwitcher from './TimeframeSwitcher'
 import IndicatorPicker from './IndicatorPicker'
+import CrosshairLegend from './CrosshairLegend'
 
 export default function ChartPanel() {
   // Track the active timeframe so the switcher highlights the right button.
@@ -38,8 +39,12 @@ export default function ChartPanel() {
         />
         <IndicatorPicker chart={chart} />
       </div>
-      {/* The chart mounts into this div; it fills the remaining space. */}
-      <div ref={containerRef} style={{ flex: 1, minHeight: 0 }} />
+      {/* The chart mounts into this div; it fills the remaining space.
+          position: relative lets the crosshair legend (absolutely positioned)
+          overlay the chart canvas. */}
+      <div ref={containerRef} style={{ flex: 1, minHeight: 0, position: 'relative' }}>
+        <CrosshairLegend chart={chart} />
+      </div>
     </div>
   )
 }
